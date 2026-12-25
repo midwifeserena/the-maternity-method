@@ -1,4 +1,5 @@
 import type {Metadata} from 'next';
+import Script from 'next/script';
 import {SiteBrand} from '@/components/site-brand';
 import {Fraunces, Nunito_Sans} from 'next/font/google';
 import {launchConfig as content} from './launch-config';
@@ -17,6 +18,23 @@ const body = Nunito_Sans({
   variable: '--launch-body',
   display: 'swap',
 });
+
+const marketingTagManagerScript = `
+  (function () {
+    // Marketing only: don't load the container on authentication or student pages,
+    // and don't mix Vercel preview traffic into production marketing measurement.
+    if (!['thematernitymethod.com', 'www.thematernitymethod.com'].includes(location.hostname)) return;
+    if (location.pathname.replace(/\\/+$/, '') !== '/launch') return;
+    if (document.getElementById('maternity-gtm-script')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    var script = document.createElement('script');
+    script.id = 'maternity-gtm-script';
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KWR26NHN';
+    document.head.appendChild(script);
+  })();
+`;
 
 const launchDate = 'January 11, 2027';
 const title = 'The Maternity Method | 90 Days for $30 at Launch';
@@ -107,6 +125,11 @@ export default function LaunchPage() {
       id="top"
       className={`${styles.page} ${heading.variable} ${body.variable}`}
     >
+      {process.env.NODE_ENV === 'production' && (
+        <Script id="maternity-tag-manager" strategy="afterInteractive">
+          {marketingTagManagerScript}
+        </Script>
+      )}
       <a className={styles.skip} href="#main-content">
         Skip to content
       </a>
