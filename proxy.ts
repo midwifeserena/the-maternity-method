@@ -1,7 +1,7 @@
 import {createServerClient} from '@supabase/ssr';
 import {NextResponse, type NextRequest} from 'next/server';
 
-const publicPages=new Set(['','/launch','/login','/reset-password','/enrollment-closed','/auth/callback']);
+const publicPages=new Set(['','/launch','/quiz','/login','/reset-password','/enrollment-closed','/auth/callback']);
 const protectedSections=new Set([
  'dashboard','question-bank','create-exam','previous-tests','ngn-case-studies',
  'pediatrics','video-lessons','study-guides','flashcards','performance','account','study-studio','admin',
@@ -9,8 +9,8 @@ const protectedSections=new Set([
 
 export async function proxy(request:NextRequest){
  const path=request.nextUrl.pathname.replace(/\/+$/,'');
- // The public launch page never needs a Supabase session refresh.
- if(path==='/launch')return NextResponse.next({request});
+ // Public marketing and the standalone quiz never need a Supabase session refresh.
+ if(path==='/launch'||path==='/quiz')return NextResponse.next({request});
  const section=path.split('/')[1];
  const protect=process.env.COURSE_ACCESS_GATE==='1'&&!publicPages.has(path)&&(section==='api'||protectedSections.has(section));
  const failure=(location:string,status:number,message:string)=>{
